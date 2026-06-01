@@ -18,7 +18,7 @@ const Card = ({ item }) => {
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
         viewport={{ once: true }}
-        className="relative flex flex-col justify-between bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 text-white rounded-2xl shadow-2xl border border-gray-700 overflow-hidden w-[90%] sm:w-[300px] md:w-[320px] min-h-[430px] hover:shadow-[0_0_20px_#00ffcc] transition-all duration-500"
+        className="relative flex flex-col justify-between bg-gradient-to-b from-gray-500 via-gray-800 to-gray-900 text-white rounded-2xl shadow-2xl border border-gray-700 overflow-hidden w-[90%] sm:w-[300px] md:w-[320px] min-h-[430px] hover:shadow-[0_0_20px_#00ffcc] transition-all duration-500"
       >
         {/* 🔹 Animated Border Glow */}
         <div className="absolute inset-0 rounded-2xl border-2 border-transparent bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 opacity-0 hover:opacity-100 animate-glow pointer-events-none"></div>
