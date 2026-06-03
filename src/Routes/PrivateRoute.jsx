@@ -126,8 +126,8 @@ const PrivateRoute = ({ children, requiredRole }) => {
     Swal.fire({
       icon: "warning",
       title: "Login Required! 🔒",
-      html: "You need to log in to access this premium area.<br/><br/>Redirecting to login page in <b>5</b> seconds...",
-      timer: 5000,
+      html: "You need to log in to access this premium area.<br/><br/>Redirecting to login page in <b>10</b> seconds...",
+      timer: 10000,
       timerProgressBar: true,
       showCancelButton: true,
       confirmButtonText: "Login Now",

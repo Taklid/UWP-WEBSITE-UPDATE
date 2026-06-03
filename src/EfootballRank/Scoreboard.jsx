@@ -772,6 +772,14 @@ const Scoreboard = () => {
     };
     const dbName = cleanString(p.name);              // ডাটাবেসের ক্লিন নাম
     const scoreName = cleanString(selectedCardPlayer); // স্কোরবোর্ডের ক্লিন নাম
+    // শুধু রেজিস্টার্ড প্লেয়ারদের ফিল্টার করে নেওয়া হচ্ছে
+// const registeredPlayers = filteredBoard.filter(player => player.isRegistered === true);
+
+// const itemsPerPage = 10; 
+// const indexOfLastItem = currentPage * itemsPerPage;
+// const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+// // এখন স্লাইস হবে শুধু রেজিস্টার্ড প্লেয়ারদের তালিকা থেকে
+// const currentPlayers = registeredPlayers.slice(indexOfFirstItem, indexOfLastItem);
     
 
     // // ২. সব নাম ছোট হাতের অক্ষরে নিয়ে আসা এবং সাইডের স্পেস কমানো
@@ -789,6 +797,7 @@ const Scoreboard = () => {
   const cardPlayerNames = useMemo(() => {
     return leaderboard.map(p => p.name).sort();
   }, [leaderboard]);
+  const [currentPage, setCurrentPage] = useState(1);
 
   return (
     <div className={`${theme} min-h-screen p-4 sm:p-6 transition-all duration-500`}>
@@ -1036,336 +1045,346 @@ const Scoreboard = () => {
         <hr className="my-6 border-gray-700" />
 
         {/* Search & Filter */}
-        <div className="flex flex-col sm:flex-row gap-3 mb-4 justify-between items-start sm:items-center p-3 rounded-lg bg-gray-800/50 dark:bg-gray-700/50">
-          <input
-            type="text"
-            placeholder="🔍 Search player"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="p-2 rounded bg-gray-700 w-full sm:w-1/4"
-          />
-          <div className="flex flex-wrap gap-3">
-            <select
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              className="p-2 rounded bg-gray-700 text-white"
-            >
-              <option value="all">All Players</option>
-              <option value="winners">Winners Only</option>
-              <option value="draws">Draws Only</option>
-            </select>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="p-2 rounded bg-gray-700 text-white"
-            >
-              <option value="points">Sort by Points</option>
-              <option value="wins">Sort by Wins</option>
-              <option value="played">Sort by Played</option>
-              <option value="motm">Sort by MOTM 👑</option> {/* 👑 Sort by MOTM */}
-            </select>
-            <button
-              onClick={() => exportCSV(leaderboard, "leaderboard.csv")}
-              className="p-2 bg-green-700 hover:bg-green-600 rounded flex items-center gap-1 transition text-white"
-            >
-              <Download size={16} /> Leaderboard
-            </button>
-          </div>
-        </div>
+       <div className="flex flex-col sm:flex-row gap-3 mb-4 justify-between items-start sm:items-center p-3 rounded-lg bg-gray-800/50 dark:bg-gray-700/50">
+  <input
+    type="text"
+    placeholder="🔍 Search player"
+    value={search}
+    onChange={(e) => {
+      setSearch(e.target.value);
+      if(typeof setCurrentPage === 'function') setCurrentPage(1);
+    }}
+    className="p-2 rounded bg-gray-700 w-full sm:w-1/4"
+  />
+  <div className="flex flex-wrap gap-3">
+    <select
+      value={filter}
+      onChange={(e) => {
+        setFilter(e.target.value);
+        if(typeof setCurrentPage === 'function') setCurrentPage(1);
+      }}
+      className="p-2 rounded bg-gray-700 text-white"
+    >
+      <option value="all">All Players</option>
+      <option value="winners">Winners Only</option>
+      <option value="draws">Draws Only</option>
+    </select>
+    <select
+      value={sortBy}
+      onChange={(e) => setSortBy(e.target.value)}
+      className="p-2 rounded bg-gray-700 text-white"
+    >
+      <option value="points">Sort by Points</option>
+      <option value="wins">Sort by Wins</option>
+      <option value="played">Sort by Played</option>
+      <option value="motm">Sort by MOTM 👑</option>
+    </select>
+    <button
+      onClick={() => exportCSV(leaderboard, "leaderboard.csv")}
+      className="p-2 bg-green-700 hover:bg-green-600 rounded flex items-center gap-1 transition text-white"
+    >
+      <Download size={16} /> Leaderboard
+    </button>
+  </div>
+</div>
 
-        {/* Summary (Unchanged) */}
-        <div className="text-center mb-6 space-y-1 p-3 rounded-lg bg-gray-800/50 dark:bg-gray-700/50">
-          {/* Grid Layout: 2 columns on mobile, 5 columns on desktop */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-y-4 gap-x-2 text-sm text-gray-400">
+{/* Summary */}
+<div className="text-center mb-6 space-y-1 p-3 rounded-lg bg-gray-800/50 dark:bg-gray-700/50">
+  <div className="grid grid-cols-2 sm:grid-cols-5 gap-y-4 gap-x-2 text-sm text-gray-400">
+    <p className="flex flex-col items-center col-span-1">
+      <span className="font-bold text-lg text-white">
+        {leaderboard.length}
+      </span>
+      <span>Total Players</span>
+    </p>
 
-            {/* 1. Total Players - col-span-1 */}
-            <p className="flex flex-col items-center col-span-1">
-              <span className="font-bold text-lg text-white">
-                {leaderboard.length}
-              </span>
-              <span>Total Players</span>
-            </p>
+    <p className="flex flex-col items-center col-span-1">
+      <span className="font-bold text-lg text-white">
+        {matches.length}{" "}
+        {loading && (
+          <span className="ml-1 animate-spin inline-block w-4 h-4 border-2 border-gray-500 border-t-transparent rounded-full"></span>
+        )}
+      </span>
+      <span>Matches Played</span>
+    </p>
 
-            {/* 2. Matches Played - col-span-1 */}
-            <p className="flex flex-col items-center col-span-1">
-              <span className="font-bold text-lg text-white">
-                {matches.length}{" "}
-                {loading && (
-                  <span className="ml-1 animate-spin inline-block w-4 h-4 border-2 border-gray-500 border-t-transparent rounded-full"></span>
-                )}
-              </span>
-              <span>Matches Played</span>
-            </p>
+    <p className="flex flex-col items-center col-span-1">
+      <span className="font-bold text-lg text-yellow-400">
+        {leaderboard[0]?.name || "N/A"}
+      </span>
+      <span>
+        Top Scorer ({leaderboard[0]?.points || 0} PTS)
+      </span>
+    </p>
 
-            {/* 3. Top Scorer - col-span-1 */}
-            <p className="flex flex-col items-center col-span-1">
-              <span className="font-bold text-lg text-yellow-400">
-                {leaderboard[0]?.name || "N/A"}
-              </span>
-              <span>
-                Top Scorer ({leaderboard[0]?.points || 0} PTS)
-              </span>
-            </p>
+    <p className="flex flex-col items-center col-span-1">
+      <span className="font-bold text-sm text-white">
+        {topMatch
+          ? `${topMatch.player1} ${topMatch.score1} - ${topMatch.score2} ${topMatch.player2}`
+          : "N/A"}
+      </span>
+      <span>Highest Score Match</span>
+    </p>
 
-            {/* 4. Highest Score Match - col-span-1 */}
-            <p className="flex flex-col items-center col-span-1">
-              <span className="font-bold text-sm text-white">
-                {topMatch
-                  ? `${topMatch.player1} ${topMatch.score1} - ${topMatch.score2} ${topMatch.player2}`
-                  : "N/A"}
-              </span>
-              <span>Highest Score Match</span>
-            </p>
+    <p className="flex flex-col items-center col-span-2 sm:col-span-1">
+      <span className="font-bold text-lg text-blue-500">
+        {matches.length
+          ? (
+            matches.reduce((acc, m) => acc + m.score1 + m.score2, 0) /
+            (matches.length * 2)
+          ).toFixed(1)
+          : 0}
+      </span>
+      <span>Avg Score</span>
+    </p>
+  </div>
 
-            {/* 5. Avg Score - CRITICAL CHANGE: col-span-2 on mobile for full width center */}
-            <p className="flex flex-col items-center col-span-2 sm:col-span-1">
-              <span className="font-bold text-lg text-blue-500">
-                {matches.length
-                  ? (
-                    matches.reduce(
-                      (acc, m) => acc + m.score1 + m.score2,
-                      0
-                    ) /
-                    (matches.length * 2)
-                  ).toFixed(1)
-                  : 0}
-              </span>
-              <span>Avg Score</span>
-            </p>
-          </div>
+  <p className="text-xs text-gray-500 mt-2">
+    Last Match:{" "}
+    {matches[0] ? new Date(matches[0].date).toLocaleString() : "N/A"}
+  </p>
+</div>
 
-          {/* Last Match Date */}
-          <p className="text-xs text-gray-500 mt-2">
-            Last Match:{" "}
-            {matches[0] ? new Date(matches[0].date).toLocaleString() : "N/A"}
-          </p>
-        </div>
+<hr className="my-6 border-gray-700" />
 
-        <hr className="my-6 border-gray-700" />
+{/* Leaderboard Section with Safe Pagination */}
+<h2 className="text-2xl font-semibold mb-4 text-center text-gray-100">
+  🏆 Leaderboard
+</h2>
 
-        {/* Leaderboard (Updated for MOTM) */}
-        <h2 className="text-2xl font-semibold mb-4 text-center text-gray-100">
-          🏆 Leaderboard
-        </h2>
+<div className="space-y-3">
+  {filteredBoard.length === 0 && (
+    <p className="text-center text-gray-400 text-sm sm:text-base">
+      No players found.
+    </p>
+  )}
 
-        <div className="space-y-3">
-          {filteredBoard.length === 0 && (
-            <p className="text-center text-gray-400 text-sm sm:text-base">
-              No players found.
-            </p>
-          )}
+  {(() => {
+    // যদি ওপরে currentPage স্টেট না থাকে, তবে নিরাপদে ১ নাম্বার পেজ ধরে নিবে
+    const activePage = typeof currentPage !== 'undefined' ? currentPage : 1;
+    const itemsPerPage = 10; 
+    const indexOfLastItem = activePage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    const currentPlayers = filteredBoard.slice(indexOfFirstItem, indexOfLastItem);
 
-          {filteredBoard.map((p, i) => (
-            <motion.div
-              key={p.name}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: i * 0.05 }}
-              className={`flex flex-col sm:flex-row justify-between sm:items-center p-4 rounded-xl shadow-md transition-all duration-300
-              ${i === 0
-                  ? "bg-yellow-400 text-black font-bold hover:shadow-[0_0_15px_#FFD700]"
-                  : i === 1
-                    ? "bg-gray-400 text-black font-semibold hover:shadow-[0_0_15px_#C0C0C0]"
-                    : i === 2
-                      ? "bg-amber-700 text-white font-semibold hover:shadow-[0_0_15px_#FFBF00]"
-                      : "bg-gray-800 text-white hover:shadow-[0_0_10px_#00FFFF]"
-                } hover:scale-[1.01]`}
-            >
-              {/* Player Name + Icon */}
-              <button
-                onClick={() => handlePlayerClick(p.name)}
-                className="flex items-center justify-center sm:justify-start gap-2 mb-3 sm:mb-0 text-lg font-bold hover:underline transition text-center sm:text-left"
-                title="View player stats"
-              >
-                {i + 1}. {p.name} {i < 3 && ["🥇", "🥈", "🥉"][i]}
-                <Zap size={16} className="text-blue-400" />
-              </button>
+    return currentPlayers.map((p, index) => {
+      const globalIndex = indexOfFirstItem + index;
 
-              {/* Stats Section - single line scrollable */}
-              <div className="flex items-center justify-center sm:justify-end gap-3 sm:gap-5 overflow-x-auto scrollbar-hide text-sm w-full sm:w-auto py-1">
-                {/* MOTM */}
-                <div className="flex flex-col items-center min-w-[50px]">
-                  <span className="text-gray-300 text-xs">MOTM</span>
-                  <span className="font-bold text-yellow-500 flex justify-center items-center gap-1">
-                    {p.motm}
-                    {p.motm > 0 && <Crown size={14} className="text-yellow-600" />}
-                  </span>
-                </div>
-
-                {/* STRK */}
-                <div className="flex flex-col items-center min-w-[50px]">
-                  <span className="text-gray-300 text-xs">STRK</span>
-                  <span
-                    className={`font-bold ${p.streak?.startsWith("W")
-                        ? "text-green-400"
-                        : p.streak?.startsWith("L")
-                          ? "text-red-400"
-                          : "text-yellow-400"
-                      }`}
-                  >
-                    {p.streak}
-                  </span>
-                </div>
-
-                {/* PTS */}
-                <div className="flex flex-col items-center min-w-[40px]">
-                  <span className="text-gray-300 text-xs">PTS</span>
-                  <span className="font-bold">{p.points}</span>
-                </div>
-
-                {/* Played */}
-                <div className="flex flex-col items-center min-w-[30px]">
-                  <span className="text-gray-300 text-xs">P</span>
-                  <span className="font-bold">{p.played}</span>
-                </div>
-
-                {/* Wins */}
-                <div className="flex flex-col items-center min-w-[30px]">
-                  <span className="text-gray-300 text-xs">W</span>
-                  <span className="font-bold text-green-400">{p.wins}</span>
-                </div>
-
-                {/* Losses */}
-                <div className="flex flex-col items-center min-w-[30px]">
-                  <span className="text-gray-300 text-xs">L</span>
-                  <span className="font-bold text-red-400">{p.losses}</span>
-                </div>
-
-                {/* Draws */}
-                <div className="flex flex-col items-center min-w-[30px]">
-                  <span className="text-gray-300 text-xs">D</span>
-                  <span className="font-bold text-blue-400">{p.draws}</span>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-        <hr className="my-6 border-gray-700" />
-
-        <h2
-          className="text-2xl font-semibold mb-3 flex  justify-between items-center cursor-pointer select-none"
-          onClick={() => setShowMatches((p) => !p)}
+      return (
+        <motion.div
+          key={p.name}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: index * 0.05 }}
+          className={`flex flex-col sm:flex-row justify-between sm:items-center p-4 rounded-xl shadow-md transition-all duration-300
+          ${globalIndex === 0
+              ? "bg-yellow-400 text-black font-bold hover:shadow-[0_0_15px_#FFD700]"
+              : globalIndex === 1
+                ? "bg-gray-400 text-black font-semibold hover:shadow-[0_0_15px_#C0C0C0]"
+                : globalIndex === 2
+                  ? "bg-amber-700 text-white font-semibold hover:shadow-[0_0_15px_#FFBF00]"
+                  : "bg-gray-800 text-white hover:shadow-[0_0_10px_#00FFFF]"
+            } hover:scale-[1.01]`}
         >
-          Recent Match History
-          {showMatches ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
-        </h2>
+          <button
+            onClick={() => handlePlayerClick(p.name)}
+            className="flex items-center justify-center sm:justify-start gap-2 mb-3 sm:mb-0 text-lg font-bold hover:underline transition text-center sm:text-left"
+            title="View player stats"
+          >
+            {globalIndex + 1}. {p.name} {globalIndex < 3 && ["🥇", "🥈", "🥉"][globalIndex]}
+            <Zap size={16} className={globalIndex < 3 && globalIndex >= 0 ? "text-gray-800" : "text-blue-400"} />
+          </button>
 
-        <AnimatePresence>
-          {showMatches && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              {/* Player Filter */}
-              <div className="mb-4">
-                <select
-                  value={matchPlayerFilter}
-                  onChange={(e) => setMatchPlayerFilter(e.target.value)}
-                  className="p-2 rounded bg-gray-700 text-white w-full sm:w-auto"
-                >
-                  <option value="all">All Matches</option>
-                  {playerNames.map((p) => (
-                    <option key={p} value={p}>
-                      {p}'s Matches
-                    </option>
-                  ))}
-                </select>
+          <div className="flex items-center justify-center sm:justify-end gap-3 sm:gap-5 overflow-x-auto scrollbar-hide text-sm w-full sm:w-auto py-1">
+            <div className="flex flex-col items-center min-w-[50px]">
+              <span className={globalIndex < 2 ? "text-gray-700 text-xs" : "text-gray-300 text-xs"}px>MOTM</span>
+              <span className={`font-bold flex justify-center items-center gap-1 ${globalIndex < 2 ? "text-gray-900" : "text-yellow-500"}`}>
+                {p.motm}
+                {p.motm > 0 && <Crown size={14} className={globalIndex < 2 ? "text-gray-900" : "text-yellow-600"} />}
+              </span>
+            </div>
+
+            <div className="flex flex-col items-center min-w-[50px]">
+              <span className={globalIndex < 2 ? "text-gray-700 text-xs" : "text-gray-300 text-xs"}>STRK</span>
+              <span
+                className={`font-bold ${p.streak?.startsWith("W")
+                    ? (globalIndex < 2 ? "text-green-800" : "text-green-400")
+                    : p.streak?.startsWith("L")
+                      ? (globalIndex < 2 ? "text-red-800" : "text-red-400")
+                      : (globalIndex < 2 ? "text-yellow-800" : "text-yellow-400")
+                  }`}
+              >
+                {p.streak}
+              </span>
+            </div>
+
+            <div className="flex flex-col items-center min-w-[40px]">
+              <span className={globalIndex < 2 ? "text-gray-700 text-xs" : "text-gray-300 text-xs"}>PTS</span>
+              <span className="font-bold">{p.points}</span>
+            </div>
+
+            <div className="flex flex-col items-center min-w-[30px]">
+              <span className={globalIndex < 2 ? "text-gray-700 text-xs" : "text-gray-300 text-xs"}>P</span>
+              <span className="font-bold">{p.played}</span>
+            </div>
+
+            <div className="flex flex-col items-center min-w-[30px]">
+              <span className={globalIndex < 2 ? "text-gray-700 text-xs" : "text-gray-300 text-xs"}>W</span>
+              <span className={`font-bold ${globalIndex < 2 ? "text-green-900" : "text-green-400"}`}>{p.wins}</span>
+            </div>
+
+            <div className="flex flex-col items-center min-w-[30px]">
+              <span className={globalIndex < 2 ? "text-gray-700 text-xs" : "text-gray-300 text-xs"}>L</span>
+              <span className={`font-bold ${globalIndex < 2 ? "text-red-900" : "text-red-400"}`}>{p.losses}</span>
+            </div>
+
+            <div className="flex flex-col items-center min-w-[30px]">
+              <span className={globalIndex < 2 ? "text-gray-700 text-xs" : "text-gray-300 text-xs"}>D</span>
+              <span className={`font-bold ${globalIndex < 2 ? "text-blue-900" : "text-blue-400"}`}>{p.draws}</span>
+            </div>
+          </div>
+        </motion.div>
+      );
+    });
+  })()}
+</div>
+
+{/* Pagination Buttons Control (Auto handles missing state) */}
+{filteredBoard.length > 10 && (
+  <div className="flex justify-center items-center gap-2 mt-4">
+    <button
+      disabled={(typeof currentPage !== 'undefined' ? currentPage : 1) === 1}
+      onClick={() => {
+        if(typeof setCurrentPage === 'function') {
+          setCurrentPage((prev) => Math.max(prev - 1, 1));
+        }
+      }}
+      className="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded disabled:opacity-40 disabled:cursor-not-allowed text-sm text-white"
+    >
+      Previous
+    </button>
+    
+    <span className="text-sm text-gray-300">
+      Page {typeof currentPage !== 'undefined' ? currentPage : 1} of {Math.ceil(filteredBoard.length / 10)}
+    </span>
+
+    <button
+      disabled={(typeof currentPage !== 'undefined' ? currentPage : 1) >= Math.ceil(filteredBoard.length / 10)}
+      onClick={() => {
+        if(typeof setCurrentPage === 'function') {
+          setCurrentPage((prev) => Math.min(prev + 1, Math.ceil(filteredBoard.length / 10)));
+        }
+      }}
+      className="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded disabled:opacity-40 disabled:cursor-not-allowed text-sm text-white"
+    >
+      Next
+    </button>
+  </div>
+)}
+
+<hr className="my-6 border-gray-700" />
+
+<h2
+  className="text-2xl font-semibold mb-3 flex justify-between items-center cursor-pointer select-none"
+  onClick={() => setShowMatches((p) => !p)}
+>
+  Recent Match History
+  {showMatches ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
+</h2>
+
+<AnimatePresence>
+  {showMatches && (
+    <motion.div
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: "auto" }}
+      exit={{ opacity: 0, height: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      <div className="mb-4">
+        <select
+          value={matchPlayerFilter}
+          onChange={(e) => setMatchPlayerFilter(e.target.value)}
+          className="p-2 rounded bg-gray-700 text-white w-full sm:w-auto"
+        >
+          <option value="all">All Matches</option>
+          {playerNames.map((p) => (
+            <option key={p} value={p}>
+              {p}'s Matches
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="space-y-3">
+        {paginated.length === 0 ? (
+          <p className="text-center text-gray-400">No matches found.</p>
+        ) : (
+          paginated.map((m) => {
+            const winner = m.score1 > m.score2 ? m.player1 : m.score2 > m.score1 ? m.player2 : "Draw";
+            const isDraw = winner === "Draw";
+
+            return (
+              <div
+                key={m._id}
+                className={`p-3 rounded-lg flex flex-col sm:flex-row justify-between items-center transition-all duration-300 gap-2
+                ${isDraw ? "bg-blue-900/40 border border-blue-700" : "bg-gray-800/50 border border-gray-700"}`}
+              >
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
+                  <span className={`font-bold ${m.player1 === winner && !isDraw ? "text-green-400" : "text-gray-200"}`}>
+                    {m.player1}
+                  </span>
+                  {m.motm === m.player1 && (
+                    <Crown size={20} className="text-yellow-400" title="Man of the Match" />
+                  )}
+                  <span className="text-sm font-semibold">
+                    {m.score1} 🆚 {m.score2}
+                  </span>
+                  <span className={`font-bold ${m.player2 === winner && !isDraw ? "text-green-400" : "text-gray-200"}`}>
+                    {m.player2}
+                  </span>
+                  {m.motm === m.player2 && (
+                    <Crown size={20} className="text-yellow-400" title="Man of the Match" />
+                  )}
+                </div>
+
+                <div className="flex gap-2 items-center flex-wrap sm:flex-nowrap mt-2 sm:mt-0">
+                  <span className="text-xs text-gray-400 whitespace-nowrap">
+                    {new Date(m.date).toLocaleString()}
+                  </span>
+                  {isAdmin && (
+                    <button
+                      onClick={() => {
+                        setEditMatch(m);
+                        setForm({
+                          player1: m.player1,
+                          player2: m.player2,
+                          score1: m.score1,
+                          score2: m.score2,
+                          motm: m.motm,
+                        });
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="p-2 rounded-full text-blue-400 hover:bg-gray-700 transition"
+                      title="Edit Match"
+                    >
+                      <Edit size={20} />
+                    </button>
+                  )}
+                  {isAdmin && (
+                    <button
+                      onClick={() => handleDelete(m._id)}
+                      className="p-2 rounded-full text-red-400 hover:bg-gray-700 transition"
+                      title="Delete Match"
+                    >
+                      <Trash2 size={20} />
+                    </button>
+                  )}
+                </div>
               </div>
-
-              {/* Matches List */}
-              <div className="space-y-3">
-                {paginated.length === 0 ? (
-                  <p className="text-center text-gray-400">No matches found.</p>
-                ) : (
-                  paginated.map((m) => {
-                    const winner =
-                      m.score1 > m.score2
-                        ? m.player1
-                        : m.score2 > m.score1
-                          ? m.player2
-                          : "Draw";
-                    const isDraw = winner === "Draw";
-
-                    return (
-                      <div
-                        key={m._id}
-                        className={`p-3 rounded-lg flex flex-col sm:flex-row justify-between items-center transition-all duration-300 gap-2
-                        ${isDraw
-                            ? "bg-blue-900/40 border border-blue-700"
-                            : "bg-gray-800/50 border border-gray-700"
-                          }`}
-                      >
-                        {/* Name + Score + MOTM */}
-                        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
-                          <span
-                            className={`font-bold ${m.player1 === winner && !isDraw
-                                ? "text-green-400"
-                                : "text-gray-200"
-                              }`}
-                          >
-                            {m.player1}
-                          </span>
-                          {m.motm === m.player1 && (
-                            <Crown size={20} className="text-yellow-400" title="Man of the Match" />
-                          )}
-                          <span className="text-sm font-semibold">
-                            {m.score1} 🆚 {m.score2}
-                          </span>
-                          <span
-                            className={`font-bold ${m.player2 === winner && !isDraw
-                                ? "text-green-400"
-                                : "text-gray-200"
-                              }`}
-                          >
-                            {m.player2}
-                          </span>
-                          {m.motm === m.player2 && (
-                            <Crown size={20} className="text-yellow-400" title="Man of the Match" />
-                          )}
-                        </div>
-
-                        {/* Date + Admin buttons */}
-                        <div className="flex gap-2 items-center flex-wrap sm:flex-nowrap mt-2 sm:mt-0">
-                          <span className="text-xs text-gray-400 whitespace-nowrap">
-                            {new Date(m.date).toLocaleString()}
-                          </span>
-                          {isAdmin && (
-                            <button
-                              onClick={() => {
-                                setEditMatch(m);
-                                setForm({
-                                  player1: m.player1,
-                                  player2: m.player2,
-                                  score1: m.score1,
-                                  score2: m.score2,
-                                  motm: m.motm,
-                                });
-                                window.scrollTo({ top: 0, behavior: "smooth" });
-                              }}
-                              className="p-2 rounded-full text-blue-400 hover:bg-gray-700 transition"
-                              title="Edit Match"
-                            >
-                              <Edit size={20} />
-                            </button>
-                          )}
-                          {isAdmin && (
-                            <button
-                              onClick={() => handleDelete(m._id)}
-                              className="p-2 rounded-full text-red-400 hover:bg-gray-700 transition"
-                              title="Delete Match"
-                            >
-                              <Trash2 size={20} />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
+            );
+          })
+        )}
+      </div>
 
               {/* Pagination */}
               {filteredMatches.length > perPage && (
